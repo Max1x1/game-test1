@@ -1,0 +1,347 @@
+//const socket = io('http://192.168.88.161:3000');
+const socket = io();
+const urlParams = new URLSearchParams(window.location.search);
+const nick = urlParams.get('nick');
+let myId, myTurn = false, symbol;
+let myRoom;
+
+let selectedFigure = null; // null lub { x, y, type, color }
+let myColor = null; //'white' albo 'black' – ustawiane dynamicznie
+
+let currentTurn = null; // ID gracza, którego jest tura
+let possibleMoves = [];
+let possibleAttacks = [];
+
+let selectedPurchaseType = null;
+
+let spawnZone = null; // Strefa zakupu dla gracza
+
+//Słownik ruchów
+const movementRules = {
+  king: [
+    { dx: 1, dy: 0 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: 0, dy: -1 },
+    { dx: 1, dy: 1 },
+    { dx: -1, dy: 1 },
+    { dx: 1, dy: -1 },
+    { dx: -1, dy: -1 },
+  ],
+  unit: [
+    { dx: 1, dy: 0 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: 0, dy: -1 },
+  ],
+  knight: [
+    { dx: 1, dy: 0 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: 0, dy: -1 },
+  ],
+  archer: [
+    { dx: 1, dy: 0 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: 0, dy: -1 },
+  ],
+ 
+};
+
+const attackRules = {
+  king: movementRules.king,
+  unit: movementRules.unit,
+  knight: [
+    { dx: 1, dy: 1 },
+    { dx: -1, dy: 1 },
+    { dx: 1, dy: -1 },
+    { dx: -1, dy: -1 },
+  ],
+  archer: [
+    { dx: 1, dy: 0 },
+    { dx: -1, dy: 0 },
+    { dx: 0, dy: 1 },
+    { dx: 0, dy: -1 },
+    { dx: 2, dy: 0 },
+    { dx: -2, dy: 0 },
+    { dx: 0, dy: 2 },
+    { dx: 0, dy: -2 },
+  ]
+}
+
+
+function buyFigure(type) {
+  selectedPurchaseType = type;
+  console.log(`Wybrano do kupienia: ${type}`);
+}
+
+function getPossibleMoves(figure, figures) {
+  const rules = movementRules[figure.type] || [];
+  return rules.map(rule => {
+    const toX = figure.x + rule.dx;
+    const toY = figure.y + rule.dy;
+    const blocked = figures.some(f => f.x === toX && f.y === toY);
+    return !blocked ? { x: toX, y: toY } : null;
+  }).filter(Boolean);
+}
+
+function getPossibleAttacks(figure, figures) {
+  const rules = attackRules[figure.type] || [];
+  return rules.map(rule => {
+    const toX = figure.x + rule.dx;
+    const toY = figure.y + rule.dy;
+
+    const target = figures.find(f => f.x === toX && f.y === toY);
+    const isEnemy = target && target.color !== figure.color;
+
+    return isEnemy ? { x: toX, y: toY } : null;
+  }).filter(Boolean);
+}
+
+function highlightSpawnZone() {
+  for (const { x, y } of spawnZone) {
+    const cell = document.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+    if (cell) cell.style.backgroundColor = '#ccf'; // Jasnoniebieski
+  }
+}
+
+function clearHighlight() {
+  for (const el of document.querySelectorAll('.cell')) {
+    el.style.backgroundColor = ''; // Przywraca domyślne tło
+  }
+}
+
+socket.emit('joinGame', nick);
+
+socket.on('joined', ({ nick, roomName, opponent }) => {
+  document.getElementById('nick').innerText = `${nick}`;
+  document.getElementById('roomName').innerText = `${roomName}`;
+  myRoom = roomName;
+  /*if (opponent) {
+    document.getElementById('opponent').innerText = `Nick przeciwnika: ${opponent}`;
+  }*/
+});
+
+socket.on('startGame', (data) => {
+  myId = socket.id;
+  symbol = data.symbols[myId];
+  myTurn = data.turnId === myId;
+  opponent = data.opponent;
+  figures = data.figures;
+  currentTurn = data.turnId;
+  coins = data.coins; // Pobierz liczbę monet lub ustaw na 0 jeśli nie ma
+  spawnZone = data.spawnZone; // Pobierz strefę zakupu dla gracza
+
+  myColor = symbol; // ustaw kolor gracza na podstawie symbolu
+
+  document.getElementById('status').innerText = myTurn ? 'Twoja tura!' : 'Tura przeciwnika';
+  document.getElementById('opponent').innerText = `${opponent}`;
+    document.getElementById('coin-count').textContent = coins; // <-- aktualizacja monet
+
+  renderBoard(figures);
+});
+
+socket.on('moveMade', ({ index, symbol }) => {
+  const cell = document.querySelector(`.cell[data-index="${index}"]`);
+  if (cell) {
+    cell.textContent = symbol;
+    cell.classList.add('disabled');
+  }
+});
+
+socket.on('nextTurn', ({ turnId, coins }) => {
+  myTurn = turnId === socket.id;
+  document.getElementById('status').innerText = myTurn ? 'Twoja tura!' : 'Tura przeciwnika';
+  document.getElementById('coin-count').textContent = coins; // <-- aktualizacja monet
+});
+
+socket.on('victory', ({ winner }) => {
+  const statusEl = document.getElementById('status');
+  if (statusEl) {
+    statusEl.innerText = `Zwycięzca: ${winner}!`;
+  }
+  alert(`Zwycięzca: ${winner}!`);
+});
+
+socket.on('updateGame', ({ figures, turnId, coins }) => {
+  console.log("Otrzymano updateGame:", figures, "Tura:", turnId);
+  currentTurn = turnId;
+  myTurn = turnId === myId;
+  document.getElementById('status').innerText = myTurn ? 'Twoja tura!' : 'Tura przeciwnika';
+  document.getElementById('coin-count').textContent = coins; // <-- aktualizacja monet
+
+  renderBoard(figures);
+});
+
+
+socket.on('playerLeft', () => {
+  alert('Przeciwnik opuścił grę.');
+  location.href = '/';
+});
+
+
+function renderBoard(figures = []) {
+  const board = document.getElementById('board');
+  board.innerHTML = '';
+
+  const rows = 6;
+  const cols = 6;
+
+  // Ustaw iterację zależnie od koloru gracza
+  const xRange = myColor === 'black' ? [...Array(cols).keys()].reverse() : [...Array(cols).keys()];
+  const yRange = myColor === 'black' ? [...Array(rows).keys()].reverse() : [...Array(rows).keys()];
+
+
+  for (let j of yRange) {
+    for (let i of xRange) {
+      const cell = document.createElement('div');
+      cell.classList.add('cell');
+      cell.dataset.row = i;
+      cell.dataset.col = j;
+
+      // Przykładowe tło - wszystkie na trawę
+      cell.style.backgroundImage = 'url(/images/grass.png)';
+
+      // Podświetl pole, jeśli jest w strefie spawnZone
+      const isSpawnCell = spawnZone.some(pos => pos.x === i && pos.y === j);
+      if (isSpawnCell) {
+        cell.classList.add('spawn-cell');
+      }
+
+      // Umieść pionek w określonym miejscu
+      // Sprawdź, czy w tej kratce jest figura
+      const figure = figures.find(f => f.x === i && f.y === j);
+      if (figure) {
+        const img = document.createElement('img');
+        img.src = `/images/${figure.color}_${figure.type}.png`;
+        img.alt = `${figure.color} ${figure.type}`;
+        img.style.width = '90%';
+        img.style.height = '90%';
+
+        if (selectedFigure && selectedFigure.x === i && selectedFigure.y === j) {
+          img.classList.add('selected');
+        }
+
+        cell.appendChild(img);
+      }
+
+      // Dodaj podpowiedź ruchu jeśli trzeba
+      const isMoveHint = possibleMoves.some(move => move.x === i && move.y === j);
+      if (isMoveHint) {
+        const dot = document.createElement('div');
+        dot.className = 'move-dot';
+        cell.appendChild(dot);
+      }
+
+      // Czerwona kropka – atak
+      const isAttackHint = possibleAttacks.some(pos => pos.x === i && pos.y === j);
+      if (isAttackHint) {
+        const dot = document.createElement('div');
+        dot.className = 'attack-dot';
+        //dot.style.backgroundColor = 'red';
+        cell.appendChild(dot);
+      }
+
+      // Kliknięcie pokazujące współrzędne
+      cell.addEventListener('click', () => {
+        const clickedX = i;
+        const clickedY = j;
+        const clickedFigure = figures.find(f => f.x === clickedX && f.y === clickedY);
+
+        if (selectedFigure) {
+          const isSame = clickedFigure &&
+                        clickedFigure.x === selectedFigure.x &&
+                        clickedFigure.y === selectedFigure.y;
+
+          const move = possibleMoves.find(m => m.x === clickedX && m.y === clickedY);
+          const attack = possibleAttacks.find(a => a.x === clickedX && a.y === clickedY);
+
+          if (isSame) {
+            // Kliknięto ponownie zaznaczoną figurę
+            selectedFigure = null;
+            possibleMoves = [];
+            possibleAttacks = [];
+            renderBoard(figures);
+          } else if (clickedFigure && clickedFigure.color === selectedFigure.color) {
+            // Zaznacz inną figurę swojego koloru
+            selectedFigure = { ...clickedFigure };
+            possibleMoves = getPossibleMoves(selectedFigure, figures);
+            possibleAttacks = getPossibleAttacks(selectedFigure, figures);
+            renderBoard(figures);
+          } else if (move) {
+            // Wykonanie ruchu
+            if (currentTurn === socket.id) {
+              socket.emit('moveFigure', {
+                fromX: selectedFigure.x,
+                fromY: selectedFigure.y,
+                toX: clickedX,
+                toY: clickedY
+              });
+              selectedFigure = null;
+              possibleMoves = [];
+              possibleAttacks = [];
+            } else {
+              console.log("Nie twoja tura");
+            }
+          }
+          else if (attack) {
+            if (currentTurn === socket.id) {
+              socket.emit('attackFigure', {
+                fromX: selectedFigure.x,
+                fromY: selectedFigure.y,
+                toX: clickedX,
+                toY: clickedY
+              });
+              selectedFigure = null;
+              possibleMoves = [];
+              possibleAttacks = [];
+              renderBoard(figures);
+            }
+          } else {
+            // Kliknięto coś innego → reset
+            selectedFigure = null;
+            possibleMoves = [];
+            possibleAttacks = [];
+            renderBoard(figures);
+          }
+
+        } else {
+          if (clickedFigure) {
+            if (clickedFigure.color === myColor) {
+              // Zaznacz figurę swojego koloru
+              selectedFigure = { ...clickedFigure };
+              possibleMoves = getPossibleMoves(selectedFigure, figures);
+              possibleAttacks = getPossibleAttacks(selectedFigure, figures);
+              renderBoard(figures);
+            }
+          } else {
+            // Kliknięto puste pole → dodaj nową figurę
+            if (currentTurn === socket.id) {
+              if (selectedPurchaseType) {
+                console.log(`Kupuję i stawiam ${selectedPurchaseType} na (${i}, ${j})`);
+                socket.emit('placeFigure', {
+                  x: i,
+                  y: j,
+                  type: selectedPurchaseType
+                });
+                selectedPurchaseType = null; // Wyczyszcz po kupnie
+              } else {
+                console.log("Nie wybrano żadnej figury do kupienia.");
+              }
+            } 
+            else {
+              console.log("Nie twoja tura");
+            }
+          }
+        }
+      });
+
+
+
+      //console.log(`Kliknięto pole: wiersz=${j}, kolumna=${i}`);
+
+      board.appendChild(cell);
+    }
+  }
+}
