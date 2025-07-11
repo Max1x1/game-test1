@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <title>Gra w kulki</title>
+  <link rel="stylesheet" href="game.css">
+  <link rel="stylesheet" href="shop.css">
+</head>
+<body>
+
+
+
+
+  <div id="game-container">
+    <div id="left-panel">
+      <h2>Informacje</h2>
+      <p> <b>Gracz: </b> <span id="nick"></span></p>
+      <p> <b>Nick przeciwnika: </b> <span id="opponent"></span></p>
+      <p> <b>Pokój: </b> <span id="roomName"></span></p>
+      <p> <b><span id="status">Czekam na grę...</span></b></p>
+    </div>
+
+    <div id="board-container">
+      <div id="board" class="board-6x6"></div>
+    </div>
+
+    <div id="right-panel">
+      <h2>Sklep</h2>
+      <p class="coin-display"><span class="coin-icon">💰</span> <span id="coin-count">0</span></p>
+
+      <div class="unit-button" onclick="buyFigure('unit')">
+        <div class="unit-image" style="background-image: url('/images/white_unit.png');"></div>
+        <div class="unit-cost">💰 3</div>
+      </div>
+
+      <div class="unit-button" onclick="buyFigure('archer')">
+        <div class="unit-image" style="background-image: url('/images/white_archer.png');"></div>
+        <div class="unit-cost">💰 7</div>
+      </div>
+
+      <div class="unit-button" onclick="buyFigure('knight')">
+        <div class="unit-image" style="background-image: url('/images/white_knight.png');"></div>
+        <div class="unit-cost">💰 10</div>
+      </div>
+
+      <button class="cancel-buy" onclick="buyFigure(null)">Cofnij kupowanie</button>
+    </div>
+  </div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="client.js"></script>
+</body>
+</html>
