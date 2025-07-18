@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Start</title>
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+  <h1>Witaj w grze</h1>
+  <input type="text" id="nick" placeholder="Wpisz swój nick" />
+  <button onclick="join()">Dołącz</button>
+
+  <button onclick="location.href='rulesOfGame/rulesOfGame.html'">📜 Zasady</button>
+
+  <script>
+    function join() {
+      const nick = document.getElementById('nick').value.trim();
+      if (nick) {
+        window.location.href = `/game.html?nick=${encodeURIComponent(nick)}`;
+      } else {
+        alert('Wpisz nick!');
+      }
+    }
+  </script>
+</body>
+</html>
