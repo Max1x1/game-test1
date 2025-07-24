@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Zasady gry</title>
+  <link rel="stylesheet" href="rulesOfGame.css" />
+</head>
+
+<body>
+
+  <h1>Zasady gry</h1>
+
+  <p>Celem gry jest zbicie króla przeciwnika.</p>
+
+  <p>Zebranie diamentu dodaje 10 monet.</p>
+  
+  <p>W grze dostępne są różne typy pionków. Każdy z nich porusza się i atakuje w inny sposób. Poniżej przedstawiono
+    wizualizacje zasięgu ruchu i ataku poszczególnych jednostek:</p>
+
+  <div class="legend">
+    <div><span class="legend-box move"></span> Ruch</div>
+    <div><span class="legend-box attack"></span> Atak</div>
+    <div><span class="legend-box both"></span> Ruch i atak</div>
+  </div>
+
+  <div id="rules-container"></div>
+
+
+  <button class="back-button" onclick="location.href='../index.html'">⬅️ Powrót</button>
+
+  <script type="module">
+    import { Figure, Unit, Archer, Knight, King } from '../shared/Figure.js';
+
+    const figureClasses = [Unit, Archer, Knight, King];
+    const rulesContainer = document.getElementById('rules-container');
+
+    function renderMiniBoard(title, imgUrl, movementRules, attackRules) {
+      const boardSize = 5;
+      const center = Math.floor(boardSize / 2);
+
+      const wrapper = document.createElement('div');
+      wrapper.classList.add('unit-section');
+
+      const titleEl = document.createElement('div');
+      titleEl.classList.add('unit-title');
+      titleEl.innerText = title;
+      wrapper.appendChild(titleEl);
+
+      const board = document.createElement('div');
+      board.classList.add('miniboard');
+
+      for (let y = 0; y < boardSize; y++) {
+        for (let x = 0; x < boardSize; x++) {
+          const dx = x - center;
+          const dy = y - center;
+
+          const cell = document.createElement('div');
+          cell.classList.add('cell');
+
+          const isMove = movementRules.some(rule => rule.dx === dx && rule.dy === -dy);
+          const isAttack = attackRules.some(rule => rule.dx === dx && rule.dy === -dy);
+
+          if (x === center && y === center) {
+            cell.classList.add('piece');
+            cell.style.backgroundImage = `url(${imgUrl})`;
+          } else if (isMove && isAttack) {
+            cell.style.backgroundColor = '#ffff99'; // ruch + atak
+          } else if (isMove) {
+            cell.style.backgroundColor = '#ccf'; // tylko ruch
+          } else if (isAttack) {
+            cell.style.backgroundColor = '#f88'; // tylko atak
+          }
+
+          board.appendChild(cell);
+        }
+      }
+
+      wrapper.appendChild(board);
+      rulesContainer.appendChild(wrapper);
+    }
+
+    function renderAllUnits() {
+      for (const FigureClass of figureClasses) {
+        const instance = new FigureClass({ color: 'white', x: 0, y: 0 });
+        const type = instance.type;
+        const imageUrl = `/images/white_${type}.png`;
+
+        const movementRules = FigureClass.movementRules || [];
+        const attackRules = FigureClass.attackRules || [];
+
+        renderMiniBoard(type.toUpperCase(), imageUrl, movementRules, attackRules);
+      }
+    }
+
+    renderAllUnits();
+  </script>
+
+</body>
+
+</html>

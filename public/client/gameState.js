@@ -1,0 +1,20 @@
+export const gameState = {
+  nick: new URLSearchParams(window.location.search).get('nick'),
+  myId: null,
+  myTurn: false,
+  symbol: null,
+  myRoom: null,
+  opponent: null,
+  figures: [],
+  coins: 0,
+  selectedFigure: null,
+  myColor: null,
+  currentTurn: null,
+  possibleMoves: [],
+  possibleAttacks: [],
+  selectedPurchaseType: null,
+  spawnZone: null,
+  purchaseMode: null,
+  cennik: {},
+  diamonds: []
+};

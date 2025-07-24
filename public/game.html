@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Gra w kulki</title>
+  <link rel="stylesheet" href="styles/game.css">
+  <link rel="stylesheet" href="styles/shop.css">
+  <link rel="stylesheet" href="styles/victoryWindow.css">
+</head>
+
+<body>
+
+
+  <div id="game-container">
+    <div id="left-panel">
+      <h2>Informacje</h2>
+      <p> <b>Gracz: </b> <span id="nick"></span></p>
+      <p> <b>Nick przeciwnika: </b> <span id="opponent"></span></p>
+      <p> <b>Pokój: </b> <span id="roomName"></span></p>
+      <p> <b><span id="status">Czekam na grę...</span></b></p>
+    </div>
+
+    <div id="board-container">
+      <div id="board" class="board-6x6"></div>
+    </div>
+
+    <div id="right-panel">
+      <h2>Sklep</h2>
+      <p class="coin-display"><span class="coin-icon">💰</span> <span id="coin-count">0</span></p>
+
+      <div class="purchase-button" onclick="buyFigure('unit')" data-type="unit">
+        <div class="unit-image" style="background-image: url('/images/white_unit.png');"></div>
+        <div class="unit-cost">💰 3</div>
+      </div>
+
+      <div class="purchase-button" onclick="buyFigure('archer')" data-type="archer">
+        <div class="unit-image" style="background-image: url('/images/white_archer.png');"></div>
+        <div class="unit-cost">💰 7</div>
+      </div>
+
+      <div class="purchase-button" onclick="buyFigure('knight')" data-type="knight">
+        <div class="unit-image" style="background-image: url('/images/white_knight.png');"></div>
+        <div class="unit-cost">💰 10</div>
+      </div>
+
+      <button class="cancel-buy" onclick="buyFigure(null)" data-type="cancel">Cofnij kupowanie</button>
+    </div>
+  </div>
+
+  <dialog id="victoryDialog">
+    <button class="close-button" onclick="closeVictoryDialog()">×</button>
+    <h2 id="victoryTitle">Wygrałeś!</h2>
+    <p id="victoryMessage"></p>
+    <div id="victoryButtons">
+      <button onclick="requestRematch()">Zaproponuj rewanż</button>
+    </div>
+    <button onclick="restartGame()">Zagraj ponownie</button>
+  </dialog>
+
+  <dialog id="rematchDialog" data = "">
+    <p>Przeciwnik chce zagrać rewanż. Czy akceptujesz?</p>
+    <button onclick="acceptRematch()">Akceptuj</button>
+    <button onclick="declineRematch()">Odrzuć</button>
+  </dialog>
+
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="client/client.js"></script>
+</body>
+
+</html>
