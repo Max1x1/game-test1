@@ -1,0 +1,131 @@
+const { King, Unit, Archer, Knight } = require('../shared/Figure');
+const { getLegalMoves, getLegalAttacks } = require('../shared/gameLogic');
+const gameConfig = require('../shared/gameConfig');
+//import { gameConfig } from '../shared/gameConfig';
+
+class GameRoom {
+    constructor(id1, id2, nick1, nick2) {
+        this.players = [id1, id2];
+        this.nicks = { [id1]: nick1, [id2]: nick2 };
+        this.symbols = { [id1]: 'white', [id2]: 'black' };
+        this.turn = id1;
+        this.coins = { [id1]: gameConfig.startingCoins, [id2]: gameConfig.startingCoins };
+        this.cennik = gameConfig.cennik;
+        this.spawnZones = gameConfig.spawnZones;
+        this.coinsPerTurn = gameConfig.coinsPerTurn;
+        this.ended = false;
+        this.diamonds = gameConfig.diamonds.map(d => ({ ...d }));
+        //Odczyt mapy z gameConfig
+        this.gameMap = gameConfig.gameMap.map(row => row.map(cell => ({ ...cell })));
+        this.gameMapWidth = gameConfig.gameMapWidth;
+        this.gameMapHeight = gameConfig.gameMapHeight;
+
+        // Tworzenie początkowych figur na podstawie configa:
+        this.figures = gameConfig.initialFigures.map(fig => {
+            switch (fig.type) {
+                case 'king': return new King(fig);
+                case 'unit': return new Unit(fig);
+                case 'archer': return new Archer(fig);
+                case 'knight': return new Knight(fig);
+                default: return null;
+            }
+        }).filter(Boolean);
+    }
+
+    getOpponentId(playerId) {
+        return this.players.find(id => id !== playerId);
+    }
+
+
+    // Dodaj tu metody do obsługi ruchów, ataków, kupowania itd.
+    moveFigure(socketId, fromX, fromY, toX, toY) {
+        if (this.turn !== socketId) return false;
+        const figure = this.figures.find(f => f.x === fromX && f.y === fromY);
+        if (!figure || this.symbols[socketId] !== figure.color) return false;
+        const legalMoves = getLegalMoves(figure, this.figures, this.gameMap);
+        console.log("MoveFigure mapa: ", this.gameMap);
+        const isLegal = legalMoves.some(move => move.x === toX && move.y === toY);
+        if (!isLegal) return false;
+        figure.x = toX;
+        figure.y = toY;
+
+        // Sprawdź, czy pionek stanął na diamencie
+        const diamondIndex = this.diamonds.findIndex(d => d.x === toX && d.y === toY);
+        if (diamondIndex !== -1) {
+            // Usuń diament i dodaj 10 monet graczowi
+            this.diamonds.splice(diamondIndex, 1);
+            this.coins[socketId] += 10;
+        }
+
+        this.turn = this.getOpponentId(socketId);
+        this.coins[this.turn] += this.coinsPerTurn;
+        return true;
+    }
+
+    attackFigure(socketId, fromX, fromY, toX, toY) {
+        if (this.turn !== socketId) return false;
+        const attacker = this.figures.find(f => f.x === fromX && f.y === fromY);
+        if (!attacker || this.symbols[socketId] !== attacker.color) return false;
+        const legalAttacks = getLegalAttacks(attacker, this.figures, this.gameMap);
+        const isLegal = legalAttacks.some(a => a.x === toX && a.y === toY);
+        if (!isLegal) return false;
+        const target = this.figures.find(f => f.x === toX && f.y === toY);
+        if (!target || target.color === attacker.color) return false;
+        this.figures = this.figures.filter(f => !(f.x === toX && f.y === toY));
+        if (attacker.type !== 'archer') {
+            attacker.x = toX;
+            attacker.y = toY;
+        }
+        this.turn = this.getOpponentId(socketId);
+        this.coins[this.turn] += this.coinsPerTurn;
+        return target.type === 'king' ? 'victory' : true;
+    }
+
+    // Dodaj kolejne metody np. placeFigure, buyFigure, sprawdzanie zwycięstwa itd.
+    placeFigure(socketId, x, y, type) {
+        if (this.turn !== socketId) return { success: false, error: 'notYourTurn' };
+
+        const fieldOccupied = this.figures.some(f => f.x === x && f.y === y);
+        if (fieldOccupied) return { success: false, error: 'occupied' };
+
+        if (this.coins[this.turn] < this.cennik[type]) return { success: false, error: 'noMoney' };
+
+        const color = this.symbols[socketId];
+        const playerSpawnZone = this.spawnZones[color];
+        const isInSpawnZone = playerSpawnZone.some(cell => cell.x === x && cell.y === y);
+        if (!isInSpawnZone) return { success: false, error: 'notInSpawnZone' };
+
+        this.coins[this.turn] -= this.cennik[type];
+
+        switch (type) {
+            case 'unit':
+                this.figures.push(new Unit({ type, color, x, y }));
+                break;
+            case 'knight':
+                this.figures.push(new Knight({ type, color, x, y }));
+                break;
+            case 'archer':
+                this.figures.push(new Archer({ type, color, x, y }));
+                break;
+            default:
+                return { success: false, error: 'unknownType' };
+        }
+
+        // Sprawdź, czy pionek stanął na diamencie
+        const diamondIndex = this.diamonds.findIndex(d => d.x === x && d.y === y);
+        if (diamondIndex !== -1) {
+            // Usuń diament i dodaj 10 monet graczowi
+            this.diamonds.splice(diamondIndex, 1);
+            this.coins[socketId] += 10;
+        }
+
+        // Zmień turę
+        const [id1, id2] = this.players;
+        this.turn = (socketId === id1) ? id2 : id1;
+        this.coins[this.turn] += this.coinsPerTurn;
+
+        return { success: true };
+    }
+}
+
+module.exports = GameRoom;

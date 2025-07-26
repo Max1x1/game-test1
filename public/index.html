@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Start</title>
+  <link rel="stylesheet" href="styles/index.css" />
+</head>
+<body>
+  <h1>Witaj w grze</h1>
+  <input type="text" id="nick" placeholder="Wpisz swój nick" />
+  <button onclick="join()">Dołącz</button>
+
+  <button onclick="location.href='rulesOfGame/rulesOfGame.html'">📜 Zasady</button>
+
+  <script>
+    function join() {
+      const nick = document.getElementById('nick').value.trim();
+      if (nick) {
+        window.location.href = `/game.html?nick=${encodeURIComponent(nick)}`;
+      } else {
+        alert('Wpisz nick!');
+      }
+    }
+  </script>
+
+  <!---
+  ---Tutaj miejsce na placeholder reklamy---
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
+  Example test ad
+  <ins class="adsbygoogle"
+      style="display:block; width: 300px; height: 250px; background: #eee;"
+      data-ad-client="ca-pub-3940256099942544"
+      data-ad-slot="1234567890"></ins>
+  <script>
+      (adsbygoogle = window.adsbygoogle || []).push({});
+  </script>
+  --->
+
+  <div style="width: 300px; height: 150px; background: #ccc; text-align: center; line-height: 150px;">
+    Miejsce na reklamę
+  </div>
+
+</body>
+</html>
