@@ -1,0 +1,25 @@
+.clock {
+  text-align: center;
+  font-size: 1.8em;
+  padding: 10px 10px;
+  margin: 5px 0;
+  border-radius: 8px;
+  font-family: monospace;
+  width: 100%;
+  box-sizing: border-box; /* zapobiega rozszerzaniu */
+  color: black;
+}
+
+
+.clock.active {
+  background-color: #c8ffc8;
+  font-weight: bold;
+  /*border: 2px solid #4caf50;*/
+  padding: 20px 5px;
+}
+
+.clock.inactive {
+  background-color: #f0f0f0;
+  color: #777;
+  padding: 20px 5px;
+}
