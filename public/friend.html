@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pl">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Graj z przyjacielem – Terranox.io</title>
+    <link rel="stylesheet" href="styles/index.css" />
+</head>
+
+<body>
+    <h1>Graj z przyjacielem</h1>
+
+    <div style="margin-bottom: 30px;">
+        <h3>🔑 Stwórz pokój</h3>
+        <input type="text" id="nickCreator" placeholder="Twój nick" />
+        <button onclick="createRoom()">Stwórz pokój</button>
+        <p id="generatedLink" style="font-weight: bold;"></p>
+    </div>
+
+    <hr />
+
+    <div style="margin-top: 30px;">
+        <h3>🔗 Dołącz do pokoju</h3>
+        <input type="text" id="roomCode" placeholder="Kod pokoju" />
+        <input type="text" id="nickJoiner" placeholder="Twój nick" />
+        <button onclick="joinRoom()">Dołącz</button>
+    </div>
+
+    <script>
+        function generateRoomCode() {
+            return Math.random().toString(36).substr(2, 6);
+        }
+
+        function createRoom() {
+            const nick = document.getElementById('nickCreator').value.trim();
+            if (!nick) {
+                alert("Wpisz swój nick!");
+                return;
+            }
+            const room = generateRoomCode();
+            const link = `/game.html?nick=${encodeURIComponent(nick)}&room=${encodeURIComponent(room)}`;
+            document.getElementById('generatedLink').innerHTML =
+                `Wyślij znajomemu ten link: <br><a href="${link}">${link}</a>`;
+        }
+
+        function joinRoom() {
+            const room = document.getElementById('roomCode').value.trim();
+            const nick = document.getElementById('nickJoiner').value.trim();
+
+            if (!room || !nick) {
+                alert("Wpisz kod pokoju i nick!");
+                return;
+            }
+
+            window.location.href = `/game.html?nick=${encodeURIComponent(nick)}&room=${encodeURIComponent(room)}`;
+        }
+    </script>
+</body>
+
+</html>

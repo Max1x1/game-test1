@@ -1,0 +1,109 @@
+    body {
+      background: linear-gradient(135deg, #43cea2, #185a9d);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      padding: 20px;
+      max-width: 800px;
+      font-size: 20px;
+      margin: auto;
+    }
+
+    h1 {
+      text-align: center;
+    }
+
+    .unit-section {
+      margin-bottom: 40px;
+    }
+
+    .unit-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+
+    .miniboard {
+      display: grid;
+      grid-template-columns: repeat(5, 40px);
+      grid-template-rows: repeat(5, 40px);
+      gap: 2px;
+    }
+
+    .cell {
+      width: 40px;
+      height: 40px;
+      border: 1px solid #aaa;
+      background-color: #eee;
+    }
+
+    .cell.piece {
+      background-size: cover;
+      background-position: center;
+    }
+
+    .back-button {
+      padding: 0.8rem 2rem;
+      font-size: 3.25rem;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      background-color: #38b2ac;
+      justify-content: center;
+      width: 350px;
+      height: 100px;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+      transition: background-color 0.3s ease, transform 0.2s ease;
+
+      margin-bottom: 1rem;
+    }
+
+    .back-button:hover {
+      background-color: #319795;
+      transform: scale(1.05);
+    }
+
+    .legend {
+      display: flex;
+      gap: 20px;
+      margin-top: 40px;
+      justify-content: center;
+      font-size: 14px;
+      align-items: center;
+    }
+
+    .legend-box {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      margin-right: 6px;
+      border: 1px solid #333;
+    }
+
+    .legend-box.move {
+      background-color: #ccf;
+    }
+
+    .legend-box.attack {
+      background-color: #f88;
+    }
+
+    .legend-box.both {
+      background-color: #ffff99;
+    }
+
+    #rules-container {
+      display: grid;
+      grid-template-columns: repeat(2, auto);
+      /* 2 kolumny */
+      gap: 40px;
+      justify-content: center;
+    }
+
+    .unit-section {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 20px;
+    }

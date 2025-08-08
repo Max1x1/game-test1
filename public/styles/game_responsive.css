@@ -1,0 +1,58 @@
+@media (max-width: 768px) {
+    #game-container {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        /* panele rozciągają się na całą szerokość */
+    }
+
+    #left-panel {
+        order: 1;
+        width: 400px;
+        padding: 2px;
+        flex-direction: row;
+        gap: 12px;
+    }
+
+    #board-container {
+        order: 2;
+    }
+
+    #right-panel {
+        order: 3;
+        overflow-x: auto;
+        display: flex;
+        flex-direction: row;
+        gap: 40px;
+    }
+
+    .middle {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+        width: 100%;
+    }
+
+    #Shop-Buttons {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+    }
+
+    #left-panel,
+    #board-container,
+    #right-panel {
+        padding: 5px;
+        width: 100%;
+        /* wszystkie mają taką samą szerokość */
+        margin-bottom: 0px;
+        /* odstęp między panelami */
+        /* gap: 10px; */
+        box-sizing: border-box;
+        /* żeby padding i border były wliczone w szerokość */
+    }
+
+
+}

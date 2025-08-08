@@ -1,0 +1,113 @@
+.coin-display {
+    font-weight: 700;
+    font-size: 2.4rem;
+    color: #ffd700;
+    user-select: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-shadow:
+        0 0 4px #ffd700,
+        0 0 6px #fff176;
+}
+
+.coin-icon {
+    font-size: 2.4rem;
+    line-height: 1;
+    vertical-align: middle;
+    text-shadow:
+        0 0 4px #ffd700,
+        0 0 6px #fff176;
+}
+
+#expected-income {
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: #aaffaa;
+    /* delikatna zieleń, możesz też użyć #b0ffc2 albo #c8facc */
+    text-shadow: 0 0 4px #558855;
+    opacity: 0.85;
+}
+
+
+/* Stylizacja przycisków jednostek w sklepie */
+
+.purchase-button {
+    width: 100px;
+    height: 120px;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid #555;
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: center;
+    background-color: #d9d9d9;
+    /* jaśniejszy, ale stonowany szary */
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    transition: transform 0.1s, background-color 0.3s;
+}
+
+.purchase-button:hover {
+    transform: scale(1.05);
+    background-color: #c0c0c0;
+    /* delikatnie ciemniejszy szary przy hover */
+}
+
+.purchase-button.active {
+    background-color: gold;
+    border: 2px solid black;
+}
+
+.unit-image {
+    flex: 2;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.unit-cost {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 16px;
+    background-color: #bfa14f;
+    /* bardziej stonowany, lekko brązowo-złoty */
+    color: #3c2f1f;
+    /* ciemniejszy kolor tekstu dla kontrastu */
+}
+
+.cancel-buy {
+    width: 130px;
+    height: 80px;
+    margin-top: 16px;
+    background-color: #d9d9d9;
+    border: 2px solid #555;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    color: #333;
+    transition: background-color 0.3s, transform 0.1s;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+    position: relative;
+    padding-left: 28px;
+    text-align: left;
+}
+
+.cancel-buy::before {
+    content: "✖";
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: red;
+    font-weight: bold;
+    font-size: 18px;
+}
+
+.cancel-buy:hover {
+    background-color: #c0c0c0;
+    transform: scale(1.05);
+}
