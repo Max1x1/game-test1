@@ -32,7 +32,7 @@ const gameConfig = {
         { x: 9, y: 8, value: 10 },
     ],
     mines: [
-        { x: 2, y: 0, owner: null },
+        // { x: 2, y: 0, owner: null },
         { x: 0, y: 6, owner: null },
         { x: 10, y: 3, owner: null },
         { x: 10, y: 10, owner: null }
