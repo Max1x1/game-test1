@@ -42,8 +42,8 @@ class GameRoom {
 
     startClock() {
         clearInterval(this.clockTime.interval); // zatrzymaj stary jeśli istnieje
-        this.clockTime.white = 300; // resetuj czas
-        this.clockTime.black = 300; // resetuj czas
+        this.clockTime.white = gameConfig.clockTime.white; // resetuj czas
+        this.clockTime.black = gameConfig.clockTime.black; // resetuj czas
         this.clockTime.interval = null; // upewnij się, że nie ma aktywnego interwału
 
         this.clockTime.interval = setInterval(() => {
@@ -73,8 +73,8 @@ class GameRoom {
         if (this.clockTime) {
             clearInterval(this.clockTime.interval);
             this.clockTime.interval = null;
-            this.clockTime.white = 300; // resetuj czas
-            this.clockTime.black = 300; // resetuj czas
+            this.clockTime.white = gameConfig.clockTime.white; // resetuj czas
+            this.clockTime.black = gameConfig.clockTime.black; // resetuj czas
         }
     }
 
@@ -96,6 +96,8 @@ class GameRoom {
         });
 
         this.ended = true;
+        this.stopClock();
+        return 'victory';
     }
 
 

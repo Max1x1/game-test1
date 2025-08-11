@@ -3,7 +3,11 @@ import { renderBoard } from './ui.js';
 import { gameState } from './gameState.js';
 
 export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
-  socket.emit('joinGame', gameState.nick);
+  const urlParams = new URLSearchParams(window.location.search);
+  gameState.nick = urlParams.get('nick');
+  gameState.myRoom = urlParams.get('room') || null;
+  console.log('Connecting to room:', gameState.myRoom);
+  socket.emit('joinGame', { nick: gameState.nick, roomId: gameState.myRoom });
 
   socket.on('joined', ({ nick, roomName, opponent }) => {
     document.getElementById('nick').innerText = `${nick}`;

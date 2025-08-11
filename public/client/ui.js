@@ -110,8 +110,8 @@ export function renderBoard(gameState, onCellClick) {
         const img = document.createElement('img');
         img.src = figure.img;
         img.alt = `${figure.color} ${figure.type}`;
-        img.style.width = '90%';
-        img.style.height = '90%';
+        // img.style.width = '80%';
+        // img.style.height = '80%';
 
         if (
           gameState.selectedFigure &&

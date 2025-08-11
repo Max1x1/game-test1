@@ -30,8 +30,8 @@
 }
 
 .cell img {
-    width: 100%;
-    height: 100%;
+    width: 80%;
+    height: auto;
     object-fit: contain;
     user-select: none;
     -webkit-user-drag: none;
@@ -41,10 +41,15 @@
 
 .my-figure-glow {
     position: relative;
+    outline: 3px solid #ffffff;
+    outline-offset: -3px;
+    z-index: 10;
+    /* złoty akcent */
+    /* border-radius: 4px; */
 }
 
 .my-figure-glow::before {
-    content: '';
+    /* content: '';
     position: absolute;
     top: 0;
     left: 0;
@@ -53,8 +58,12 @@
     border-radius: 0;
     background: rgba(255, 255, 160, 0.35);
     box-shadow: 0 0 8px 4px rgba(255, 255, 160, 0.5);
+
+    outline: 5px solid #f3f3f3;
+    border-radius: 4px;
+
     pointer-events: none;
-    z-index: -1;
+    z-index: 10; */
 }
 
 .cell::before {
@@ -204,9 +213,10 @@
 /* -------------------------------- */
 
 .selected {
-    outline: 3px solid #d4af37;
+    outline: 4px solid #d4af37;
     /* złoty akcent */
     border-radius: 4px;
+    z-index: 11;
 }
 
 /* Kropki ruchu i ataku */

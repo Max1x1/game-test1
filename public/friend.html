@@ -12,9 +12,8 @@
 
     <div style="margin-bottom: 30px;">
         <h3>🔑 Stwórz pokój</h3>
-        <input type="text" id="nickCreator" placeholder="Twój nick" />
-        <button onclick="createRoom()">Stwórz pokój</button>
-        <p id="generatedLink" style="font-weight: bold;"></p>
+        <button onclick="createRoom()">Generuj kod pokoju</button>
+        <p id="generatedLink" style="font-weight: bold; margin-top: 10px;"></p>
     </div>
 
     <hr />
@@ -26,35 +25,47 @@
         <button onclick="joinRoom()">Dołącz</button>
     </div>
 
+    <button onclick="location.href='../index.html'">⬅️ Powrót</button>
+
     <script>
         function generateRoomCode() {
-            return Math.random().toString(36).substr(2, 6);
+            return Math.random().toString(36).substr(2, 6).toUpperCase();
         }
 
         function createRoom() {
-            const nick = document.getElementById('nickCreator').value.trim();
-            if (!nick) {
-                alert("Wpisz swój nick!");
-                return;
-            }
             const room = generateRoomCode();
-            const link = `/game.html?nick=${encodeURIComponent(nick)}&room=${encodeURIComponent(room)}`;
-            document.getElementById('generatedLink').innerHTML =
-                `Wyślij znajomemu ten link: <br><a href="${link}">${link}</a>`;
+            const generatedLinkElem = document.getElementById('generatedLink');
+            generatedLinkElem.innerHTML =
+                `Kod pokoju: <strong>${room}</strong><br>Przekaż go znajomemu.<br><br>` +
+                `<button onclick="copyRoomCode('${room}')">Kopiuj kod</button>`;
+
+            // Opcjonalnie wypełniamy pole do dołączania tym kodem, żeby użytkownik nie musiał przepisywać
+            document.getElementById('roomCode').value = room;
+        }
+
+        function copyRoomCode(code) {
+            navigator.clipboard.writeText(code)
+                .then(() => alert('Kod pokoju skopiowany do schowka!'))
+                .catch(() => alert('Nie udało się skopiować kodu.'));
         }
 
         function joinRoom() {
-            const room = document.getElementById('roomCode').value.trim();
+            const room = document.getElementById('roomCode').value.trim().toUpperCase();
             const nick = document.getElementById('nickJoiner').value.trim();
 
-            if (!room || !nick) {
-                alert("Wpisz kod pokoju i nick!");
+            if (!room) {
+                alert("Wpisz kod pokoju!");
+                return;
+            }
+            if (!nick) {
+                alert("Wpisz swój nick!");
                 return;
             }
 
             window.location.href = `/game.html?nick=${encodeURIComponent(nick)}&room=${encodeURIComponent(room)}`;
         }
     </script>
+
 </body>
 
 </html>

@@ -10,7 +10,9 @@ const reservedRematchRooms = {}; // <-- PRZENIEŚ TUTAJ!
 
 function findAvailableRoom() {
     for (const [roomName, room] of Object.entries(rooms)) {
-        if (room.players.length < 2) return roomName;
+        if (!room.isPrivate && room.players.length < 2) {
+            return roomName;
+        }
     }
     return `room_${Math.random().toString(36).substr(2, 5)}`;
 }
@@ -23,17 +25,36 @@ function findRoomOfPlayer(socketId) {
 
 function registerSocketHandlers(io, socket) {
 
-    socket.on('joinGame', (nick) => {
-        const roomName = findAvailableRoom();
+    socket.on('joinGame', ({ nick, roomId }) => {
+        let roomName;
+
+        if (roomId) {
+            // Tryb prywatny – korzystamy z podanego roomId
+            roomName = roomId;
+        } else {
+            console.log("Nie podano roomId, szukam dostępnego pokoju...");
+            // Tryb szybki – dobieramy wolny pokój
+            roomName = findAvailableRoom();
+        }
+
         if (!rooms[roomName]) {
-            // Tworzymy tymczasowy obiekt do zbierania graczy i nicków
+            // Nowy pokój
             rooms[roomName] = {
                 players: [],
-                nicks: {}
+                nicks: {},
+                isPrivate: !!roomId
             };
         }
 
         const room = rooms[roomName];
+
+        // Jeśli pokój prywatny i jest już pełny – odrzucamy
+        if (room.isPrivate && room.players.length >= 2) {
+            socket.emit('roomFull');
+            return;
+        }
+
+        //const room = rooms[roomName];
         room.players.push(socket.id);
         room.nicks[socket.id] = nick;
         socket.join(roomName);
@@ -105,6 +126,11 @@ function registerSocketHandlers(io, socket) {
         const gameRoom = rooms[roomId];
         if (!gameRoom) return;
 
+        if (gameRoom.ended) {
+            socket.emit('error', { message: 'Gra już się zakończyła. Nie możesz wykonać ruchu.' });
+            return;
+        }
+
         const result = gameRoom.placeFigure(socket.id, x, y, type);
         if (!result.success) {
             if (result.error === 'noMoney') {
@@ -144,6 +170,11 @@ function registerSocketHandlers(io, socket) {
         const gameRoom = rooms[roomId];
         if (!gameRoom) return;
 
+        if (gameRoom.ended) {
+            socket.emit('error', { message: 'Gra już się zakończyła. Nie możesz wykonać ruchu.' });
+            return;
+        }
+
         const ok = gameRoom.moveFigure(socket.id, fromX, fromY, toX, toY);
         if (!ok) return;
 
@@ -178,6 +209,11 @@ function registerSocketHandlers(io, socket) {
         const roomId = socketToRoom[socket.id];
         const gameRoom = rooms[roomId];
         if (!gameRoom) return;
+
+        if (gameRoom.ended) {
+            socket.emit('error', { message: 'Gra już się zakończyła. Nie możesz wykonać ruchu.' });
+            return;
+        }
 
         const result = gameRoom.attackFigure(socket.id, fromX, fromY, toX, toY);
         if (!result) return;

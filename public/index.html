@@ -4,6 +4,7 @@
 <head>
   <title>Terranox.io</title>
   <link rel="stylesheet" href="styles/index.css" />
+
 </head>
 
 <body>
@@ -14,6 +15,7 @@
   <button onclick="location.href='rulesOfGame/rulesOfGame.html'">📜 Zasady</button>
 
   <button onclick="location.href='friend.html'">🎮 Graj z przyjacielem</button>
+
 
   <script>
     function join() {
@@ -27,6 +29,25 @@
   </script>
 
 
+  <div id="playerCountContainer">
+    <span id="playersText">Graczy online: </span> <strong id="playersCount">0</strong>
+  </div>
+
+  <script>
+    async function updatePlayersCount() {
+      try {
+        const res = await fetch('/players-count');
+        const data = await res.json();
+        document.getElementById('playersCount').textContent = data.count;
+      } catch (err) {
+        console.error('Błąd pobierania liczby graczy', err);
+      }
+    }
+
+    // odśwież co 5 sekund
+    setInterval(updatePlayersCount, 5000);
+    updatePlayersCount();
+  </script>
   <!---
   ---Tutaj miejsce na placeholder reklamy---
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js"></script>
@@ -39,7 +60,7 @@
       (adsbygoogle = window.adsbygoogle || []).push({});
   </script>
   --->
-  <p>Aktualizacja: Dodano kopalnie, strefy, zmiany w UI/UX, zmieniono ruchy</p>
+  <p>Aktualizacja: Dodano opcję gry z przyjacielem, zasłanianie kratek przy kupowaniu jednostek, licznik graczy</p>
 
 
   <div style="width: 300px; height: 150px; background: #ccc; text-align: center; line-height: 150px;">
