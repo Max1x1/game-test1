@@ -11,6 +11,7 @@ const reservedRematchRooms = {}; // <-- PRZENIEŚ TUTAJ!
 
 function findAvailableRoom() {
     for (const [roomName, room] of Object.entries(rooms)) {
+        if (!room.players) continue;
         if (!room.isPrivate && room.players.length < 2) {
             return roomName;
         }
@@ -26,8 +27,33 @@ function findRoomOfPlayer(socketId) {
 
 function registerSocketHandlers(io, socket) {
 
-    socket.on('joinGame', ({ nick, roomId }) => {
+    socket.on('joinGame', ({ nick, roomId, bot }) => {
         let roomName = roomId || findAvailableRoom();
+
+        if (bot) {
+            // Tryb z botem: twórz pokój tylko dla jednego gracza
+            const botId = 'BOT_' + Math.random().toString(36).substr(2, 6);
+            const botNick = 'Bot';
+            rooms[roomName] = new GameController(io, [socket.id, botId], [nick, botNick], true); // true = isBot
+            socket.join(roomName);
+            socket.roomName = roomName;
+            socketToRoom[socket.id] = roomName;
+
+            // Wyślij info do gracza
+            socket.emit('joined', {
+                nick,
+                roomName,
+                opponent: botNick
+            });
+
+            // Start gry od razu
+            rooms[roomName].handleStart();
+            rooms[roomName].startClock();
+            return;
+        }
+
+
+        /*-----------*/
 
         if (roomId) {
             // Tryb prywatny – korzystamy z podanego roomId

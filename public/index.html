@@ -10,7 +10,9 @@
 <body>
   <h1>Terranox.io</h1>
   <input type="text" id="nick" placeholder="Wpisz swój nick" />
-  <button onclick="join()">Dołącz</button>
+  <button onclick="join()">Graj!</button>
+
+  <button onclick="joinBot()">Graj z botem</button>
 
   <button onclick="location.href='rulesOfGame/rulesOfGame.html'">📜 Zasady</button>
 
@@ -22,6 +24,15 @@
       const nick = document.getElementById('nick').value.trim();
       if (nick) {
         window.location.href = `/game.html?nick=${encodeURIComponent(nick)}`;
+      } else {
+        alert('Wpisz nick!');
+      }
+    }
+
+    function joinBot() {
+      const nick = document.getElementById('nick').value.trim();
+      if (nick) {
+        window.location.href = `/game.html?nick=${encodeURIComponent(nick)}&bot=true`;
       } else {
         alert('Wpisz nick!');
       }
@@ -60,7 +71,9 @@
       (adsbygoogle = window.adsbygoogle || []).push({});
   </script>
   --->
-  <p>Aktualizacja: Kolor (biały/czarny) jest teraz losowany, poprawki w kodzie.</p>
+  <p>Aktualizacja: Kolor (biały/czarny) jest teraz losowany w trybie 1vs1, poprawki w kodzie.</p>
+  <p>Zmieniono kolory podświetlania stref i kopalni.</p>
+  <p>Dodano wstępną wersję bota (umie tylko chodzić i atakować, bez stawiania figur).</p>
 
 
   <div style="width: 300px; height: 150px; background: #ccc; text-align: center; line-height: 150px;">

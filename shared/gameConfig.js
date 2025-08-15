@@ -61,10 +61,10 @@ const gameConfig = {
         }
     ],
     initialFigures: [
-        // { type: 'king', color: 'white', x: 4, y: 13 },
-        // { type: 'king', color: 'black', x: 4, y: 0 },
-        { type: 'king', color: 'white', x: 2, y: 6 },
-        { type: 'king', color: 'black', x: 2, y: 5 },
+        { type: 'king', color: 'white', x: 4, y: 13 },
+        { type: 'king', color: 'black', x: 4, y: 0 },
+        // { type: 'king', color: 'white', x: 2, y: 6 },
+        // { type: 'king', color: 'black', x: 2, y: 5 },
         { type: 'unit', color: 'white', x: 5, y: 13 },
         { type: 'unit', color: 'black', x: 5, y: 0 },
         // { type: 'archer', color: 'white', x: 6, y: 13 },

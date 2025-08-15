@@ -8,6 +8,7 @@ import { setupNetwork } from './network.js';
 const socket = io();
 const urlParams = new URLSearchParams(window.location.search);
 const nick = urlParams.get('nick');
+const isBot = urlParams.get('bot') === 'true';
 
 
 // Ustawienia kolorów sklepu dla gracza
@@ -64,54 +65,6 @@ function buyFigure(type) {
   console.log(`Wybrano do kupienia: ${type}`);
 }
 window.buyFigure = buyFigure;
-
-// function closeVictoryDialog() {
-//     document.getElementById('victoryDialog').close();
-// }
-// window.closeVictoryDialog = closeVictoryDialog;
-
-// function restartGame() {
-//     document.getElementById('victoryDialog').close();
-//     location.reload(); // tymczasowe rozwiązanie, możesz wysłać emit do serwera jeśli masz logikę nowej gry
-// }
-// window.restartGame = restartGame;
-
-
-// function requestRematch() {
-//     socket.emit('rematch_request');
-//     const buttonsDiv = document.getElementById('victoryButtons');
-//     buttonsDiv.innerHTML = "<p>Oczekiwanie na przeciwnika...</p>";
-// }
-
-// window.requestRematch = requestRematch;
-
-// socket.on('rematch_offer', () => {
-//     document.getElementById('rematchDialog').showModal();
-// });
-
-// function acceptRematch() {
-//     socket.emit('rematch_accept');
-//     document.getElementById('rematchDialog').close();
-// }
-// window.acceptRematch = acceptRematch;
-
-// function declineRematch() {
-//     socket.emit('rematch_decline');
-//     document.getElementById('rematchDialog').close();
-//     alert("Odrzuciłeś rewanż");
-// }
-// window.declineRematch = declineRematch;
-
-// socket.on('rematch_start', (newGameState) => {
-//     document.getElementById('victoryDialog').close();
-//     // tutaj zresetuj stan gry według newGameState
-//     // np. renderBoard(newGameState.board)
-// });
-
-// socket.on('rematch_declined', () => {
-//     document.getElementById('victoryDialog').close();
-//     alert("Przeciwnik odrzucił rewanż");
-// });
 
 
 //------------------------------------------
@@ -176,7 +129,6 @@ function handleCellClick(i, j, clickedFigure) {
     if (clickedFigure) {
       if (clickedFigure.color === gameState.myColor) {
         gameState.purchaseMode = null;
-        //gameState.selectedPurchaseType = null;
         document.querySelectorAll('.purchase-button').forEach(btn => {
           btn.classList.remove('active');
         });

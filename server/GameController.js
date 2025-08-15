@@ -1,4 +1,6 @@
 const GameRoom = require('./GameRoom');
+const { getLegalMoves, getLegalAttacks } = require('../shared/gameLogic');
+
 class GameController {
     static reservedRematchRooms = {}; // Przeniesione tutaj!
 
@@ -76,10 +78,10 @@ class GameController {
             });
         });
 
-        // Jeśli jest bot i jego tura – wywołaj logikę bota
-        // if (this.isBot && this.room.turn === this.id2) {
-        //     this.handleBotMove();
-        // }
+        // Jeśli jest bot i teraz jego tura:
+        if (this.isBot && this.room.turn === this.playerSockets[1]) {
+            setTimeout(() => this.handleBotMove(), 500); // np. po 0.5 sekundy
+        }
     }
 
     // ...
@@ -121,6 +123,11 @@ class GameController {
             this.room.ended = true;
             this.room.stopClock();
         }
+
+        // Jeśli jest bot i teraz jego tura:
+        if (this.isBot && this.room.turn === this.playerSockets[1] && !this.room.ended) {
+            setTimeout(() => this.handleBotMove(), 500); // np. po 0.5 sekundy
+        }
     }
 
 
@@ -155,6 +162,11 @@ class GameController {
                 lastMove: this.room.lastMove
             });
         });
+
+        // Jeśli jest bot i teraz jego tura:
+        if (this.isBot && this.room.turn === this.playerSockets[1]) {
+            setTimeout(() => this.handleBotMove(), 500); // np. po 0.5 sekundy
+        }
     }
 
     /*Zegarki*/
@@ -167,6 +179,56 @@ class GameController {
         this.room.stopClock();
     }
 
+    handleBotMove() {
+        const botId = this.playerSockets[1];
+        const legalMoves = [];
+
+        const figures = this.room.figures.filter(f => f && f.color === "black");
+        console.log("Figury bota:", figures);
+
+        for (const figure of figures) {
+            const moves = getLegalMoves(figure, this.room.figures, this.room.gameMap);
+            for (const move of moves) {
+                legalMoves.push({
+                    type: "move",
+                    fromX: figure.x,
+                    fromY: figure.y,
+                    toX: move.x,
+                    toY: move.y
+                });
+            }
+
+            const attacks = getLegalAttacks(figure, this.room.figures, this.room.gameMap);
+            for (const attack of attacks) {
+                legalMoves.push({
+                    type: "attack",
+                    fromX: figure.x,
+                    fromY: figure.y,
+                    toX: attack.x,
+                    toY: attack.y
+                });
+            }
+        }
+
+        //Jeśli nie ma żadnych ruchów, bot nic nie robi
+        if (legalMoves.length === 0) {
+            console.log('Bot nie ma dostępnych ruchów.');
+            return;
+        }
+
+        // Wylosuj jeden ruch
+        const chosenMove = legalMoves[Math.floor(Math.random() * legalMoves.length)];
+
+        // Wykonaj ruch
+        switch (chosenMove.type) {
+            case "move":
+                this.handleMove(botId, chosenMove.fromX, chosenMove.fromY, chosenMove.toX, chosenMove.toY);
+                break;
+            case "attack":
+                this.handleAttack(botId, chosenMove.fromX, chosenMove.fromY, chosenMove.toX, chosenMove.toY);
+                break;
+        }
+    }
 
 }
 module.exports = GameController;

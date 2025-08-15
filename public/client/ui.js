@@ -52,14 +52,18 @@ export function renderBoard(gameState, onCellClick) {
         backgroundImages.push(`url(/images/${terrainType}.png)`);
         cell.classList.add('mine-cell');
         switch (mine.owner) {
-          case "white":
-            cell.classList.add('mine-white');
+          case gameState.myColor:
+            cell.classList.add('spawn-cell');
+            //cell.classList.add('mine-white');
             break;
-          case "black":
-            cell.classList.add('mine-black');
-            break;
+          // case "black":
+          //   cell.classList.add('mine-black');
+          //   break;
           case null:
             cell.classList.add('mine-grey');
+            break;
+          default:
+            cell.classList.add('spawn-enemy-cell');
             break;
         }
         cell.style.backgroundImage = backgroundImages.join(', ');
@@ -91,14 +95,18 @@ export function renderBoard(gameState, onCellClick) {
       if (spawnBasesCell) {
         //cell.classList.add('spawn-bases-cell');
         switch (spawnBasesCell.owner) {
-          case "white":
-            cell.classList.add('spawn-bases-cell-white');
+          case gameState.myColor:
+            //cell.classList.add('spawn-bases-cell-white');
+            cell.classList.add('spawn-cell');
             break;
-          case "black":
-            cell.classList.add('spawn-bases-cell-black');
-            break;
+          // case "black":
+          //   cell.classList.add('spawn-bases-cell-black');
+          //   break;
           case null:
             cell.classList.add('spawn-bases-cell-grey');
+            break;
+          default:
+            cell.classList.add('spawn-enemy-cell');
             break;
         }
       }
