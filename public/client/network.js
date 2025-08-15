@@ -30,7 +30,9 @@ export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
     gameState.enemySpawnZone = data.enemySpawnZone;
     gameState.basesZones = data.basesZones;
 
-    gameState.myColor = gameState.symbol;
+    //gameState.myColor = gameState.symbol;
+    gameState.myColor = data.symbols[socket.id];
+
     gameState.cennik = data.cennik || {};
     gameState.diamonds = data.diamonds || [];
     gameState.mines = data.mines || [];
@@ -38,7 +40,13 @@ export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
     gameState.gameMap = data.gameMap || [];
     gameState.gameMapWidth = data.gameMapWidth;
     gameState.gameMapHeight = data.gameMapHeight;
-    gameState.lastMove = data.lastMove || { from: null, to: null };
+
+    gameState.selectedFigure = null;
+    gameState.selectedPurchaseType = null;
+    gameState.purchaseMode = null;
+    gameState.possibleMoves = [];
+    gameState.possibleAttacks = [];
+    gameState.lastMove = { from: null, to: null };
     console.log('Game map initialized:', gameState.gameMap);
 
     document.getElementById('status').innerText = gameState.myTurn ? 'Twoja tura!' : 'Tura przeciwnika';
@@ -51,6 +59,10 @@ export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
 
     const btns = document.getElementById('victoryButtons');
     btns.innerHTML = '<button onclick="requestRematch()">Zaproponuj rewanż</button>';
+
+    document.querySelectorAll('.purchase-button').forEach(btn => {
+      btn.classList.remove('active');
+    });
 
     //-------------------------------------------
     renderBoard(gameState, handleCellClick);

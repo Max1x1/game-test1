@@ -176,6 +176,7 @@ function handleCellClick(i, j, clickedFigure) {
     if (clickedFigure) {
       if (clickedFigure.color === gameState.myColor) {
         gameState.purchaseMode = null;
+        //gameState.selectedPurchaseType = null;
         document.querySelectorAll('.purchase-button').forEach(btn => {
           btn.classList.remove('active');
         });

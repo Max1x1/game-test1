@@ -1,0 +1,172 @@
+const GameRoom = require('./GameRoom');
+class GameController {
+    static reservedRematchRooms = {}; // Przeniesione tutaj!
+
+    constructor(io, playerSockets, nicks, isBot = false) {
+        this.io = io;
+        this.playerSockets = playerSockets; // Tablica z socketami graczy
+        this.nicks = nicks; // Tablica z nickami graczy
+        this.isBot = isBot;
+
+        // Tworzymy instancję GameRoom dla tego kontrolera
+        this.room = new GameRoom(
+            this.io,
+            this.playerSockets[0],
+            this.playerSockets[1],
+            this.nicks[0],
+            this.nicks[1]
+        );
+
+        // Wygodne aliasy dla graczy
+        this.id1 = this.playerSockets[0];
+        this.id2 = this.playerSockets[1];
+        this.nick1 = this.nicks[0];
+        this.nick2 = this.nicks[1];
+    }
+
+    handleStart() {
+        [this.id1, this.id2].forEach((id, idx) => {
+            this.io.to(id).emit('startGame', {
+                players: [this.nick1, this.nick2],
+                opponent: idx === 0 ? this.nick2 : this.nick1,
+                symbols: this.room.symbols,
+                turnId: this.room.turn,
+                figures: this.room.figures,
+                coins: this.room.coins[id],
+                spawnZone: idx === 0 ? this.room.spawnZones.white : this.room.spawnZones.black,
+                enemySpawnZone: idx === 0 ? this.room.spawnZones.black : this.room.spawnZones.white,
+                basesZones: this.room.basesZones,
+                cennik: this.room.cennik || {},
+                diamonds: this.room.diamonds || [],
+                mines: this.room.mines || [],
+                expectedIncome: this.room.calculateExpectedIncome(id),
+                gameMap: this.room.gameMap,
+                gameMapWidth: this.room.gameMapWidth,
+                gameMapHeight: this.room.gameMapHeight
+            });
+        });
+    }
+
+
+    handleMove(playerId, fromX, fromY, toX, toY) {
+        // Sprawdź czy gra trwa
+        if (this.room.ended) {
+            this.io.to(playerId).emit('error', { message: 'Gra już się zakończyła. Nie możesz wykonać ruchu.' });
+            return;
+        }
+
+        // Wykonaj ruch
+        const ok = this.room.moveFigure(playerId, fromX, fromY, toX, toY);
+        if (!ok) return;
+
+        // Zapisz ostatni ruch
+        this.room.lastMove = { from: { x: fromX, y: fromY }, to: { x: toX, y: toY } };
+
+        // Aktualizacja stanu gry dla obu graczy
+        [this.id1, this.id2].forEach(id => {
+            this.io.to(id).emit('updateGame', {
+                figures: this.room.figures,
+                turnId: this.room.turn,
+                coins: this.room.coins[id],
+                diamonds: this.room.diamonds || [],
+                mines: this.room.mines || [],
+                expectedIncome: this.room.calculateExpectedIncome(id),
+                basesZones: this.room.basesZones,
+                lastMove: this.room.lastMove
+            });
+        });
+
+        // Jeśli jest bot i jego tura – wywołaj logikę bota
+        // if (this.isBot && this.room.turn === this.id2) {
+        //     this.handleBotMove();
+        // }
+    }
+
+    // ...
+
+    handleAttack(playerId, fromX, fromY, toX, toY) {
+        if (this.room.ended) {
+            this.io.to(playerId).emit('error', { message: 'Gra już się zakończyła. Nie możesz wykonać ruchu.' });
+            return;
+        }
+
+        const result = this.room.attackFigure(playerId, fromX, fromY, toX, toY);
+        if (!result) return;
+
+        // Zapis ostatniego ruchu
+        this.room.lastMove = { from: { x: fromX, y: fromY }, to: { x: toX, y: toY } };
+
+        // Aktualizacja stanu gry dla obu graczy
+        [this.id1, this.id2].forEach(id => {
+            this.io.to(id).emit('updateGame', {
+                figures: this.room.figures,
+                turnId: this.room.turn,
+                coins: this.room.coins[id],
+                diamonds: this.room.diamonds || [],
+                mines: this.room.mines || [],
+                expectedIncome: this.room.calculateExpectedIncome(id) || 0,
+                basesZones: this.room.basesZones,
+                lastMove: this.room.lastMove
+            });
+        });
+
+        // Sprawdzenie zwycięstwa
+        if (result === 'victory') {
+            [this.id1, this.id2].forEach(id => {
+                this.io.to(id).emit('victory', {
+                    winner: this.nicks[this.room.players.indexOf(playerId)],
+                    message: `${this.nicks[this.room.players.indexOf(playerId)]} wygrał, pokonując króla przeciwnika!`
+                });
+            });
+            this.room.ended = true;
+            this.room.stopClock();
+        }
+    }
+
+
+    handlePlaceFigure(playerId, type, x, y) {
+        if (this.room.ended) {
+            this.io.to(playerId).emit('error', { message: 'Gra już się zakończyła. Nie możesz wykonać ruchu.' });
+            return;
+        }
+
+        const result = this.room.placeFigure(playerId, x, y, type);
+        if (!result.success) {
+            const msg = result.error === 'noMoney'
+                ? 'Nie masz wystarczającej ilości monet!'
+                : 'Nie udało się wykonać ruchu.';
+            this.io.to(playerId).emit('error', { message: msg });
+            return;
+        }
+
+        // Aktualizacja ostatniego ruchu
+        this.room.lastMove = { from: null, to: { x, y } };
+
+        // Emit update do obu graczy
+        [this.id1, this.id2].forEach(id => {
+            this.io.to(id).emit('updateGame', {
+                figures: this.room.figures,
+                turnId: this.room.turn,
+                coins: this.room.coins[id],
+                diamonds: this.room.diamonds || [],
+                mines: this.room.mines || [],
+                expectedIncome: this.room.calculateExpectedIncome(id) || 0,
+                basesZones: this.room.basesZones,
+                lastMove: this.room.lastMove
+            });
+        });
+    }
+
+    /*Zegarki*/
+
+    startClock() {
+        this.room.startClock();
+    }
+
+    stopClock() {
+        this.room.stopClock();
+    }
+
+
+}
+module.exports = GameController;
