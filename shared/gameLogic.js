@@ -128,6 +128,30 @@ export function getLegalSpawns(color, gameMap, boardWidth = 11, boardHeight = 14
 }
 
 
+export function getLegalPlacement(color, gameMap, spawnZone, basesZones, figures) {
+    const occupied = new Set(figures.map(f => `${f.x},${f.y}`));
+    const legalPositions = [];
+
+    // Pola spawnu
+    for (const cell of spawnZone) {
+        if (!occupied.has(`${cell.x},${cell.y}`)) {
+            legalPositions.push({ x: cell.x, y: cell.y });
+        }
+    }
+
+    // Pola baz kontrolowanych przez gracza
+    for (const zone of basesZones) {
+        if (zone.owner !== color) continue;
+        for (const tile of zone.tiles) {
+            if (!occupied.has(`${tile.x},${tile.y}`)) {
+                legalPositions.push({ x: tile.x, y: tile.y });
+            }
+        }
+    }
+
+    return legalPositions;
+}
+
 export function makeMove() {
 
 }

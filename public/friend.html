@@ -3,26 +3,26 @@
 
 <head>
     <meta charset="UTF-8" />
-    <title>Graj z przyjacielem – Terranox.io</title>
+    <title>Play with friend - Crownwars.io</title>
     <link rel="stylesheet" href="styles/index.css" />
 </head>
 
 <body>
-    <h1>Graj z przyjacielem</h1>
+    <h1>Play with friend</h1>
 
     <div style="margin-bottom: 30px;">
-        <h3>🔑 Stwórz pokój</h3>
-        <button onclick="createRoom()">Generuj kod pokoju</button>
+        <h3>🔑 Create room</h3>
+        <button onclick="createRoom()">Generate room code</button>
         <p id="generatedLink" style="font-weight: bold; margin-top: 10px;"></p>
     </div>
 
     <hr />
 
     <div style="margin-top: 30px;">
-        <h3>🔗 Dołącz do pokoju</h3>
+        <h3>🔗 Join room</h3>
         <input type="text" id="roomCode" placeholder="Kod pokoju" />
         <input type="text" id="nickJoiner" placeholder="Twój nick" />
-        <button onclick="joinRoom()">Dołącz</button>
+        <button onclick="joinRoom()">Join</button>
     </div>
 
     <button onclick="location.href='../index.html'">⬅️ Powrót</button>

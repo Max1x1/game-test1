@@ -1,5 +1,5 @@
 //import { reviveFigure } from './client.js'; // lub z utils.js
-import { renderBoard } from './ui.js';
+import { renderBoard, updateBoard } from './ui.js';
 import { gameState } from './gameState.js';
 
 export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
@@ -51,16 +51,23 @@ export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
     gameState.lastMove = { from: null, to: null };
     console.log('Game map initialized:', gameState.gameMap);
 
-    document.getElementById('status').innerText = gameState.myTurn ? 'Twoja tura!' : 'Tura przeciwnika';
+    document.getElementById('status').innerText = gameState.myTurn ? 'Your turn!' : 'Opponent\'s turn';
     document.getElementById('opponent').innerText = `${gameState.opponent}`;
     document.getElementById('coin-count').textContent = gameState.coins;
     document.getElementById('expected-income').textContent = `+${gameState.expectedIncome}`;
 
     //Reset UI
+
+    //--Ustawienie koloru sklepu
+    document.getElementById("unit-button").style.backgroundImage = `url('/images/${gameState.myColor}_unit.png')`;
+    document.getElementById("archer-button").style.backgroundImage = `url('/images/${gameState.myColor}_archer.png')`;
+    document.getElementById("knight-button").style.backgroundImage = `url('/images/${gameState.myColor}_knight.png')`;
+    //--
+
     document.getElementById('victoryDialog').close(); //Zamknij okno modalne
 
     const btns = document.getElementById('victoryButtons');
-    btns.innerHTML = '<button onclick="requestRematch()">Zaproponuj rewanż</button>';
+    btns.innerHTML = '<button onclick="requestRematch()">Request rematch</button>';
 
     document.querySelectorAll('.purchase-button').forEach(btn => {
       btn.classList.remove('active');
@@ -82,21 +89,22 @@ export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
     gameState.basesZones = data.basesZones;
     gameState.lastMove = data.lastMove;
 
-    document.getElementById('status').innerText = gameState.myTurn ? 'Twoja tura!' : 'Tura przeciwnika';
+    document.getElementById('status').innerText = gameState.myTurn ? 'Your turn!' : 'Opponent\'s turn';
     document.getElementById('coin-count').textContent = gameState.coins;
     document.getElementById('expected-income').textContent = `+${gameState.expectedIncome}`;
 
     console.log('Ostatni ruch:', gameState.lastMove)
 
     renderBoard(gameState, handleCellClick);
+    //updateBoard(gameState, handleCellClick, [{ x: gameState.lastMove.from?.x, y: gameState.lastMove.from?.y }, { x: gameState.lastMove.to.x, y: gameState.lastMove.to.y }]);
     updateClocks(gameState.myTurn);
   });
 
   socket.on('victory', ({ winner, message }) => {
     // Ustaw treść w oknie modalnym
     document.getElementById('victoryTitle').textContent = (gameState.nick === winner)
-      ? '🎉 Wygrałeś!'
-      : '😢 Przegrałeś!';
+      ? '🎉 You won!'
+      : '😢 You lost!';
 
     document.getElementById('victoryMessage').textContent = message;
 
@@ -146,7 +154,7 @@ export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
   function requestRematch() {
     socket.emit('rematch_offer');
     const buttonsDiv = document.getElementById('victoryButtons');
-    buttonsDiv.innerHTML = "<p>Oczekiwanie na przeciwnika...</p>";
+    buttonsDiv.innerHTML = "<p>Waiting for opponent...</p>";
   }
   window.requestRematch = requestRematch;
 
@@ -199,11 +207,11 @@ export function setupNetwork(socket, gameState, handleCellClick, reviveFigure) {
   // });
   socket.on('rematch_declined', () => {
     const btns = document.getElementById('victoryButtons');
-    btns.innerHTML = '<p>Przeciwnik odrzucił rewanż.</p>';
+    btns.innerHTML = '<p>Opponent declined a rematch.</p>';
   });
 
   socket.on('playerLeft', () => {
-    alert('Przeciwnik opuścił grę.');
+    alert('Opponent left the game.');
     location.href = '/';
   });
 }

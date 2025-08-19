@@ -1,8 +1,8 @@
 const gameConfig = {
     gameMap: [
-        [{ type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }],
         [{ type: "hill" }, { type: "hill" }, { type: "stairs" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }],
-        [{ type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }],
+        [{ type: "hill" }, { type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }],
+        [{ type: "hill" }, { type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }],
         [{ type: "hill" }, { type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "hill" }, { type: "hill" }],
         [{ type: "hill" }, { type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "hill" }, { type: "hill" }, { type: "hill" }],
         [{ type: "hill" }, { type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "hill" }, { type: "hill" }, { type: "hill" }],
@@ -11,7 +11,7 @@ const gameConfig = {
         [{ type: "hill" }, { type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "hill" }, { type: "hill" }, { type: "hill" }],
         [{ type: "hill" }, { type: "hill" }, { type: "hill" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "hill" }, { type: "hill" }],
         [{ type: "hill" }, { type: "stairs" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "hill" }, { type: "hill" }],
-        [{ type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "hill" }],
+        [{ type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "stairs" }, { type: "hill" }],
         [{ type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }],
         [{ type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }, { type: "grass" }],
     ],
@@ -28,14 +28,15 @@ const gameConfig = {
         knight: 7
     },
     diamonds: [
-        { x: 1, y: 3, value: 10 },
-        { x: 9, y: 8, value: 10 },
+        { x: 1, y: 3, value: 5 },
+        { x: 9, y: 8, value: 5 },
     ],
     mines: [
         // { x: 2, y: 0, owner: null },
-        { x: 0, y: 6, owner: null },
-        { x: 10, y: 3, owner: null },
-        { x: 10, y: 10, owner: null }
+        { x: 1, y: 0, owner: null },
+        { x: 1, y: 8, owner: null },
+        { x: 9, y: 4, owner: null },
+        { x: 9, y: 9, owner: null }
     ],
     spawnZones: {
         white: [

@@ -1,5 +1,5 @@
 const GameRoom = require('./GameRoom');
-const { getLegalMoves, getLegalAttacks } = require('../shared/gameLogic');
+const { getLegalMoves, getLegalAttacks, getLegalPlacement } = require('../shared/gameLogic');
 
 class GameController {
     static reservedRematchRooms = {}; // Przeniesione tutaj!
@@ -117,7 +117,7 @@ class GameController {
             [this.id1, this.id2].forEach(id => {
                 this.io.to(id).emit('victory', {
                     winner: this.nicks[this.room.players.indexOf(playerId)],
-                    message: `${this.nicks[this.room.players.indexOf(playerId)]} wygrał, pokonując króla przeciwnika!`
+                    message: `${this.nicks[this.room.players.indexOf(playerId)]} won, defeating opponent's king!`,
                 });
             });
             this.room.ended = true;
@@ -133,7 +133,7 @@ class GameController {
 
     handlePlaceFigure(playerId, type, x, y) {
         if (this.room.ended) {
-            this.io.to(playerId).emit('error', { message: 'Gra już się zakończyła. Nie możesz wykonać ruchu.' });
+            this.io.to(playerId).emit('error', { message: 'Game has ended. You cannot make a move' });
             return;
         }
 
@@ -184,7 +184,7 @@ class GameController {
         const legalMoves = [];
 
         const figures = this.room.figures.filter(f => f && f.color === "black");
-        console.log("Figury bota:", figures);
+        //console.log("Figury bota:", figures);
 
         for (const figure of figures) {
             const moves = getLegalMoves(figure, this.room.figures, this.room.gameMap);
@@ -210,6 +210,33 @@ class GameController {
             }
         }
 
+        // Sprawdź, czy bot może kupić nową figurę
+        const legalPlacements = getLegalPlacement("black", this.room.gameMap, this.room.spawnZones.black, this.room.basesZones, this.room.figures);
+        console.log("Legal placements for bot:", legalPlacements);
+
+        let possibleTypes = [];
+        if (this.room.coins[botId] >= this.room.cennik.unit) {
+            possibleTypes.push("unit");
+        }
+        if (this.room.coins[botId] >= this.room.cennik.archer) {
+            possibleTypes.push("archer");
+        }
+        if (this.room.coins[botId] >= this.room.cennik.knight) {
+            possibleTypes.push("knight");
+        }
+
+        // Dodaj do legalMoves wszystkie możliwe "place"
+        for (const type of possibleTypes) {
+            for (const pos of legalPlacements) {
+                legalMoves.push({
+                    type: "place",
+                    unitType: type,
+                    toX: pos.x,
+                    toY: pos.y
+                });
+            }
+        }
+
         //Jeśli nie ma żadnych ruchów, bot nic nie robi
         if (legalMoves.length === 0) {
             console.log('Bot nie ma dostępnych ruchów.');
@@ -226,6 +253,9 @@ class GameController {
                 break;
             case "attack":
                 this.handleAttack(botId, chosenMove.fromX, chosenMove.fromY, chosenMove.toX, chosenMove.toY);
+                break;
+            case "place":
+                this.handlePlaceFigure(botId, chosenMove.unitType, chosenMove.toX, chosenMove.toY);
                 break;
         }
     }

@@ -167,9 +167,9 @@ class GameRoom {
         // Sprawdź, czy pionek stanął na diamencie
         const diamondIndex = this.diamonds.findIndex(d => d.x === toX && d.y === toY);
         if (diamondIndex !== -1) {
-            // Usuń diament i dodaj 10 monet graczowi
+            // Usuń diament i dodaj 5 monet graczowi
             this.diamonds.splice(diamondIndex, 1);
-            this.coins[socketId] += 10;
+            this.coins[socketId] += 5;
         }
 
         this.checkAllZonesForConquest();

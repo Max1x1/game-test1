@@ -1,7 +1,7 @@
 import { King, Unit, Archer, Knight } from '../../shared/Figure.js';
 import { getLegalMoves, getLegalAttacks } from '../../shared/gameLogic.js';
 import { gameState } from './gameState.js';
-import { renderBoard } from './ui.js';
+import { renderBoard, updateBoard, showHints, dimMap, selectPiece } from './ui.js';
 import { setupNetwork } from './network.js';
 
 //const socket = io('http://192.168.88.161:3000');
@@ -86,12 +86,16 @@ function handleCellClick(i, j, clickedFigure) {
       gameState.selectedFigure = null;
       gameState.possibleMoves = [];
       gameState.possibleAttacks = [];
-      renderBoard(gameState, handleCellClick);
+      //renderBoard(gameState, handleCellClick);
+      selectPiece(gameState, false);
+      showHints(gameState, false);
     } else if (clickedFigure && clickedFigure.color === gameState.selectedFigure.color) {
       gameState.selectedFigure = clickedFigure;
       gameState.possibleMoves = getLegalMoves(clickedFigure, gameState.figures, gameState.gameMap);
       gameState.possibleAttacks = getLegalAttacks(clickedFigure, gameState.figures, gameState.gameMap);
-      renderBoard(gameState, handleCellClick);
+      //renderBoard(gameState, handleCellClick);
+      selectPiece(gameState, true);
+      showHints(gameState);
     } else if (move) {
       if (gameState.currentTurn === socket.id) {
         socket.emit('moveFigure', {
@@ -117,13 +121,17 @@ function handleCellClick(i, j, clickedFigure) {
         gameState.selectedFigure = null;
         gameState.possibleMoves = [];
         gameState.possibleAttacks = [];
-        renderBoard(gameState, handleCellClick);
+        //renderBoard(gameState, handleCellClick);
+        selectPiece(gameState, false);
+        showHints(gameState);
       }
     } else {
       gameState.selectedFigure = null;
       gameState.possibleMoves = [];
       gameState.possibleAttacks = [];
-      renderBoard(gameState, handleCellClick);
+      //renderBoard(gameState, handleCellClick);
+      selectPiece(gameState, false);
+      showHints(gameState);
     }
   } else {
     if (clickedFigure) {
@@ -135,7 +143,10 @@ function handleCellClick(i, j, clickedFigure) {
         gameState.selectedFigure = clickedFigure;
         gameState.possibleMoves = getLegalMoves(clickedFigure, gameState.figures, gameState.gameMap);
         gameState.possibleAttacks = getLegalAttacks(clickedFigure, gameState.figures, gameState.gameMap);
-        renderBoard(gameState, handleCellClick);
+        //renderBoard(gameState, handleCellClick);
+        //Oszczędzanie zasobów
+        selectPiece(gameState, true);
+        showHints(gameState);
       }
     } else {
       if (gameState.currentTurn === socket.id) {
@@ -149,7 +160,8 @@ function handleCellClick(i, j, clickedFigure) {
 
           //Wyłącz tryb zakupu po postawieniu
           gameState.purchaseMode = null;
-          renderBoard(gameState, handleCellClick);
+          //renderBoard(gameState, handleCellClick);
+          dimMap(gameState, false);
           document.querySelectorAll('.purchase-button').forEach(btn => {
             btn.classList.remove('active');
           });
@@ -170,7 +182,8 @@ document.querySelectorAll('.purchase-button').forEach(button => {
     if (gameState.purchaseMode === type) {
       gameState.purchaseMode = null;
       gameState.selectedPurchaseType = null; // Wyczyszczenie zaznaczenia zakupu
-      renderBoard(gameState, handleCellClick);
+      //renderBoard(gameState, handleCellClick);
+      dimMap(gameState, false);
     } else {
       gameState.purchaseMode = type;
       //gameState.selectedPurchaseType = type; // Ustawienie zaznaczenia zakupu
@@ -183,6 +196,7 @@ document.querySelectorAll('.purchase-button').forEach(button => {
       button.classList.add('active');
     }
 
-    renderBoard(gameState, handleCellClick);
+    //renderBoard(gameState, handleCellClick);
+    dimMap(gameState, true);
   });
 });
