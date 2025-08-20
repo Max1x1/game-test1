@@ -27,7 +27,7 @@
         <button onclick="joinRoom()">Join</button>
     </div>
 
-    <button onclick="location.href='../index.html'">⬅️ Powrót</button>
+    <button onclick="location.href='../index.html'">⬅️ Back</button>
 
     <script>
         function generateRoomCode() {
@@ -38,8 +38,8 @@
             const room = generateRoomCode();
             const generatedLinkElem = document.getElementById('generatedLink');
             generatedLinkElem.innerHTML =
-                `Kod pokoju: <strong>${room}</strong><br>Przekaż go znajomemu.<br><br>` +
-                `<button onclick="copyRoomCode('${room}')">Kopiuj kod</button>`;
+                `Room code: <strong>${room}</strong><br>Send to a friend.<br><br>` +
+                `<button onclick="copyRoomCode('${room}')">Copy code</button>`;
 
             // Opcjonalnie wypełniamy pole do dołączania tym kodem, żeby użytkownik nie musiał przepisywać
             document.getElementById('roomCode').value = room;
@@ -47,8 +47,8 @@
 
         function copyRoomCode(code) {
             navigator.clipboard.writeText(code)
-                .then(() => alert('Kod pokoju skopiowany do schowka!'))
-                .catch(() => alert('Nie udało się skopiować kodu.'));
+                .then(() => alert('Room code copied to clipboard!'))
+                .catch(() => alert('Could not copy code.'));
         }
 
         function joinRoom() {
@@ -56,11 +56,11 @@
             const nick = document.getElementById('nickJoiner').value.trim();
 
             if (!room) {
-                alert("Wpisz kod pokoju!");
+                alert("Enter room code!");
                 return;
             }
             if (!nick) {
-                alert("Wpisz swój nick!");
+                alert("Enter your nickname!");
                 return;
             }
 
