@@ -88,3 +88,47 @@ button:active {
   font-size: 24px;
   color: #ffffff;
 }
+
+.beta-badge {
+  display: inline-block;
+  margin-left: 12px;
+  padding: 4px 8px;
+  background: red;
+  color: white;
+  font-family: 'Press Start 2P', cursive, monospace;
+  /* pixelowa czcionka */
+  font-size: 1.5rem;
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+/* Discord Button */
+.discord-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+
+  background-color: #5865F2;
+  /* kolor Discord */
+  color: white;
+  font-size: 1.5rem;
+  font-weight: bold;
+  border: none;
+  border-radius: 8px;
+  width: 350px;
+  height: 100px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  transition: background-color 0.3s ease, transform 0.2s ease;
+}
+
+.discord-button:hover {
+  background-color: #4752C4;
+  transform: scale(1.05);
+}
+
+.discord-icon {
+  width: 52.8px;
+  height: 40px;
+}

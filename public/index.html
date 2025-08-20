@@ -3,12 +3,21 @@
 
 <head>
   <title>Crownwars.io</title>
+  <link rel="icon" type="image/x-icon" href="/images/favicon.ico">
+
+
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+
   <link rel="stylesheet" href="styles/index.css" />
 
 </head>
 
 <body>
-  <h1>Crownwars.io</h1>
+  <h1>
+    Crownwars.io
+    <span class="beta-badge">BETA</span>
+  </h1>
+
   <input type="text" id="nick" placeholder="Enter your nickname" />
   <button onclick="join()">Play!</button>
 
@@ -19,6 +28,11 @@
   <button onclick="location.href='rulesOfGame/rulesOfGame.html'">📜 How to play?</button>
 
   <button onclick="location.href='friend.html'">🎮 Play with a friend</button>
+
+  <button class="discord-button" onclick="window.open('https://discord.com/invite/F4JM7dyJ', '_blank')">
+    <img src="/images/Discord-Symbol-White.png" alt="Discord" class="discord-icon">
+    Join our Discord
+  </button>
 
 
   <script>
